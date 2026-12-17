@@ -84,11 +84,14 @@ export function dashboard(
     service,
     summary: summarize(rows),
     expected: dates.length * names.length,
-    daily: dates.map((date) => ({
-      date,
-      ...summarize(rows.filter((r) => r.date === date)),
-      count: rows.filter((r) => r.date === date).length,
-    })),
+    daily: dates.map((date) => {
+      const day = rows.filter((r) => r.date === date);
+      return {
+        date,
+        ...summarize(day),
+        count: day.length,
+      };
+    }),
     services: names.map((name) => ({
       name,
       ...summarize(rows.filter((r) => r.service === name)),

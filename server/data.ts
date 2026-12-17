@@ -48,13 +48,14 @@ export function prepare(input: Raw[]) {
     dates.add(date);
     const key = JSON.stringify([date, service, region.trim()]);
     const group = groups.get(key) ?? [];
-    if (
-      group.some((other) =>
-        ["requests", "errors", "cost_usd", "p95_ms"].every(
-          (k) => other[k] === row[k],
-        ),
-      )
-    ) {
+    const duplicate = group.findIndex((other) =>
+      ["requests", "errors", "cost_usd", "p95_ms"].every(
+        (k) => other[k] === row[k],
+      ),
+    );
+    if (duplicate >= 0) {
+      // Preserve canonical evidence even if the alias arrived first.
+      if (row.service === service) group[duplicate] = row;
       issues.push({
         date,
         service,
@@ -95,7 +96,11 @@ export function prepare(input: Raw[]) {
       flag("Missing or invalid errors. Excluded from error rate.");
     if (latency === null)
       flag("Missing or invalid P95. Omitted from latency only.");
-    if (cost === null)
+    if (typeof row.cost_usd === "number" && row.cost_usd < 0)
+      flag(
+        "Negative cost. Excluded from spend until confirmed as a credit or correction.",
+      );
+    else if (cost === null)
       flag("Missing or invalid cost. Excluded from spend pending review.");
     rows.push({
       date,

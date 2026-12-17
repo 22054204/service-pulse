@@ -19,12 +19,10 @@ export function createApp(data: Dataset) {
       from < data.meta.from ||
       to > data.meta.to
     ) {
-      res
-        .status(400)
-        .json({
-          error:
-            "Use an inclusive YYYY-MM-DD range inside the dataset and supported filters.",
-        });
+      res.status(400).json({
+        error:
+          "Use an inclusive YYYY-MM-DD range inside the dataset and supported filters.",
+      });
       return;
     }
     if (
